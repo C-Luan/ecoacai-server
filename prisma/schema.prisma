@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Prefeitura {
+  id String @id @default(uuid())
+
+  Usuario Usuario[]
+  Cliente Cliente[]
+}
+
+model Usuario {
+  id          String   @id @default(cuid())
+  firebaseUid String   @unique
+  email       String
+  nome        String
+  ultimoLogin DateTime
+  ativo       Boolean  @default(true)
+  prefeituraId String @map("produtoraId")
+
+  Produtora Prefeitura @relation(fields: [prefeituraId], references: [id])
+  Cliente   Cliente[]
+}
+
+model Cliente {
+  id             String   @id @default(cuid())
+  nome           String
+  email          String?
+  telefone       String?
+  cpf            String?
+  cnpj           String?
+  datanascimento String?
+  ativo          Boolean  @default(true)
+  observacao     String?
+  produtoraId    String
+  usuarioId      String
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  produtora Prefeitura @relation(fields: [produtoraId], references: [id], onDelete: Cascade) // Relacionamento com a produtora
+  usuario   Usuario    @relation(fields: [usuarioId], references: [id]) // Relacionamento com o usuário que criou o cliente
+}
+model blacklist {
+  tokenexpirado String @id
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
